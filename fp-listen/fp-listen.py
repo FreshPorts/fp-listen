@@ -14,6 +14,7 @@ import select
 import os	# for deleting cache files
 import syslog	# for logging
 import glob	# for glob
+import re	# for commit_cache_key()
 import shutil	# for rmtree
 
 import configparser # for fp-listen.ini parsing
@@ -255,6 +256,27 @@ def PackagesCacheClear():
 
   syslog.syslog(syslog.LOG_NOTICE, "Done with PackagesCacheClear()");
 
+def commit_cache_key(message_id):
+  """The name the website gives a commit's directory under cache/commits/.
+
+  The website's CacheCommit class (classes/cache-commit.php) names it with
+  Cache::_CleanKey(): strtolower(), then every run of characters other than
+  a-z and 0-9 becomes one '-'.  This must do the same, or COMMIT_CACHE_PATH
+  names a directory which does not exist and the commit's cached pages are
+  never cleared.
+
+  A git commit's message-id is a 40-character lower-case hash and comes out
+  unchanged, which is why this went unnoticed.  Older message-ids do not:
+  202009131257.08DCv7NJ031020@repo.freebsd.org (SVN era) is cached in
+  202009131257-08dcv7nj031020-repo-freebsd-org/.
+
+  Only A-Z are lowered, as PHP 8's strtolower() does; str.lower() would also
+  lower non-ASCII letters, and a few of those become ASCII ones.  The result
+  holds only a-z, 0-9 and '-', so it is safe to put in a glob.
+  """
+  lowered = re.sub(r'[A-Z]+', lambda m: m.group(0).lower(), message_id)
+  return re.sub(r'[^a-z0-9]+', '-', lowered)
+
 def CommitsCacheClear():
   glob_templates = [ 'COMMIT_CACHE_PATH', 'SANITY_CACHE_PATH', 'SANITY_MAIN_CACHE_PATH' ]
   dbh = psycopg2.connect(**DB)
@@ -276,7 +298,10 @@ def CommitsCacheClear():
       for template in glob_templates:
         if (template == 'SANITY_MAIN_CACHE_PATH'):
           filenameglob = config['dirs'][template]
+        elif (template == 'COMMIT_CACHE_PATH'):
+          filenameglob = config['dirs'][template] % (commit_cache_key(row['commit_to_clear']))
         else:
+          # sanity_test_failures.php names its per-commit pages with the message-id as is
           filenameglob = config['dirs'][template] % (row['commit_to_clear'])
 
         if not remove_glob(filenameglob):
