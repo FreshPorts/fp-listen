@@ -19,7 +19,7 @@ FILE_CACHE_PATH        = %(BASEDIR)s/cache/ports/%%s.PageSize*.PageNum*.html
 NEWS_CACHE_DIR         = %(BASEDIR)s/cache/news/
 PORT_CACHE_PATH        = %(BASEDIR)s/cache/ports/%%s/%%s/*
 SANITY_CACHE_PATH      = %(BASEDIR)s/cache/general/sanity_test_failures.%%s.*.html
-SANITY_MAIN_CACHE_PATH = %(BASEDIR)s/cache/general/sanity_test_failures.PageSize*.html
+SANITY_MAIN_CACHE_PATH = %(BASEDIR)s/cache/general/sanity_test_failures.user*.html
 
 # this is the name of the zfs filesystem to rollback, including the snapshot name
 PKG_ZFS_SNAPSHOT = system/data/freshports-cache-packages/FILLTHISIN@empty
