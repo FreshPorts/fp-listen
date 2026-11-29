@@ -8,8 +8,6 @@ HOST     = 127.0.0.1
 PASSWORD = ''
 
 [dirs]
-SCRIPTDIR = '/usr/local/libexec/freshports'
-
 BASEDIR   = /var/db/freshports
 
 CATEGORY_CACHE_PATH    = %(BASEDIR)s/cache/categories/%%s/*
